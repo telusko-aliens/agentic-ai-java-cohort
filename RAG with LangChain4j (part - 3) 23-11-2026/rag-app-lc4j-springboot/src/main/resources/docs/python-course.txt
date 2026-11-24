@@ -1,0 +1,3 @@
+Python Development
+Duration: 8 weeks.
+Topics: Python basics, Flask, FastAPI.
