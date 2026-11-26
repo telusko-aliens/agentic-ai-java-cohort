@@ -1,0 +1,8 @@
+Document: Course Refund Policy
+Applies to: All courses in this demonstration knowledge base.
+Refund window: A learner may request a full refund within 7 calendar days of purchase if less than 20 percent of the course content has been completed.
+After 7 days: Refund requests are not eligible under the standard policy.
+Completion threshold: Learners who have completed 20 percent or more of the course are not eligible for a standard refund, even within the first 7 days.
+Request process: Send a refund request to the course support team with the order ID and reason for the request.
+Processing: Approved refunds are processed within 5 to 7 business days.
+Exceptions: Duplicate payments are reviewed separately and may be refunded after verification.

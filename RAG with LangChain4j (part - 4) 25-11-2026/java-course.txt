@@ -1,0 +1,10 @@
+Document: Java Backend Development Course
+Course: Java Backend Development
+Duration: 12 weeks
+Format: Weekend live online classes, Saturday and Sunday, 9:00 AM to 12:00 PM IST.
+Prerequisites: Basic programming knowledge is helpful. Beginners may join if they complete the introductory Java exercises.
+Topics: Java 21 fundamentals, object-oriented programming, collections, streams, exception handling, JDBC, Spring Boot, REST APIs, Spring Data JPA, testing, and Docker basics.
+Hands-on project: Students build a Course Enrollment REST API using Spring Boot, PostgreSQL, and JWT-based authentication.
+Assessment: Weekly coding assignments and a final project demonstration.
+Certificate: A completion certificate is provided to learners who submit the final project.
+Job placement: The course does not guarantee a job or placement.

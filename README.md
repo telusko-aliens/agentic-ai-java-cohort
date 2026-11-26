@@ -440,6 +440,18 @@ agentic-ai-java-cohort/
 │       │   └── web/RagController.java   # + /api-rag/search-by-course?question=&course=, /api-rag/intelligent-search?question=
 │       └── src/main/resources/docs/     # + java-course.txt, python-course.txt, devops-course.txt (sample data)
 │
+├── 📁 RAG with LangChain4j (part - 4) 25-11-2026/
+│   ├── rag-dynamic-app/                 # Dynamic RAG: upload, list, search, ask about and replace documents at runtime
+│   │   ├── src/main/java/com/telusko/rag_dynamic_app/
+│   │   │   ├── config/RagConfig.java    # OpenAI chat + embedding models (text-embedding-3-small, 1536 dims), PgVectorEmbeddingStore
+│   │   │   ├── service/DocumentService.java  # Parse PDF/TXT, SHA-256 duplicate check, chunk, embed, track vector IDs, delete/replace
+│   │   │   ├── service/KnowledgeAssistant.java  # AI Service: answer only from the supplied context, treat documents as untrusted
+│   │   │   └── web/TeluskoDocController.java   # /api/documents: POST /upload, GET, GET /search, POST /ask, PUT /{id}
+│   │   ├── src/main/resources/schema.sql    # rag_documents + rag_document_vectors (which vectors belong to which document)
+│   │   └── docker-compose.yml           # pgvector/pgvector:pg16 on port 5433 (runs db/init.sql on first start)
+│   │
+│   └── java-course.txt, java-course-updated.txt, devops-course.txt, refund-policy.txt  # Sample files to upload (demo data)
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -463,6 +475,7 @@ agentic-ai-java-cohort/
 | 15 | `MCP with LangChain4j (part -3) GitHub MCP Server 17-11-2026` | Connecting a Spring Boot app to a real third-party MCP server (GitHub): passing a token to the server through its environment, exposing only the tools you need with `filterToolNames`, truncating large tool results, per-user chat memory, and tracing which tools the model called |
 | 16 | `RAG with LangChain4j (part - 2) 19-11-2026` | A complete RAG app in Spring Boot: ingesting text files (split, embed, store) at startup, a local BGE-small embedding model with no API key, PGVector or in-memory as the vector store, `EmbeddingStoreContentRetriever` with `maxResults` and `minScore`, and an AI Service that answers only from the retrieved context |
 | 17 | `RAG with LangChain4j (part - 3) 23-11-2026` | Metadata filtering in RAG: tagging chunks with metadata at ingestion, searching the embedding store directly with `EmbeddingSearchRequest` and a `metadataKey(...).isEqualTo(...)` filter, and letting the model pick which courses a question is about (validated against an allow-list in Java) before searching each one |
+| 18 | `RAG with LangChain4j (part - 4) 25-11-2026` | A dynamic knowledge base: uploading PDF and TXT files at runtime, skipping duplicates by checksum, tracking which vectors belong to which document so a document can be deleted or replaced cleanly, OpenAI embeddings in PGVector, and answers that cite their sources |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -536,6 +549,7 @@ export OPENAI_API_KEY="sk-your-key-here"
 - The MCP part-2 class (16 Nov) needs the server jar before the client can start it: run `mvn package` inside `custom-mcpserver`, then run the client's `Main` from inside `mcp-filesystem-starter` so the relative path `../custom-mcpserver/target/custom-mcpserver-1.0-SNAPSHOT.jar` resolves. The server itself needs no API key
 - The GitHub MCP class (17 Nov) also needs a **GitHub personal access token** in `GITHUB_PERSONAL_ACCESS_TOKEN`. Create one at **https://github.com/settings/tokens** with only the access you need. Read-only is enough unless you try `create_issue`. It starts the server with `npx.cmd` (Windows); on macOS / Linux, set `telusko.mcp.npx=npx` in `application.properties`. Note that npm marks `@modelcontextprotocol/server-github` as archived and unmaintained; it still runs for this demo, and GitHub's own server lives at **https://github.com/github/github-mcp-server**
 - The RAG classes (19 and 23 Nov) use PGVector by default (`rag.store=pgvector`), so start the database first with Docker: `docker run -d --name pgvector -p 5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb pgvector/pgvector:pg16`. No Docker? Set `rag.store=memory` in `application.properties` and it runs with an in-memory store. Embeddings are computed locally, so only the chat side needs `OPENAI_API_KEY`
+- The RAG part-4 class (25 Nov) brings its own database: run `docker compose up -d` inside `rag-dynamic-app`, then start the app. Stop the 19/23 Nov container first (`docker stop pgvector`), since both use port 5433. It uses OpenAI for embeddings as well as chat, so `OPENAI_API_KEY` is needed for both. Try it by uploading the sample `.txt` files from the class folder: `curl -F "file=@../java-course.txt" http://localhost:8080/api/documents/upload`
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---

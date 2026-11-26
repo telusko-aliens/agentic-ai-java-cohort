@@ -1,0 +1,9 @@
+Document: DevOps Engineering Course
+Course: DevOps Engineering
+Duration: 10 weeks
+Format: Weekend online classes.
+Prerequisites: Basic Linux commands and familiarity with software development.
+Topics: Git, GitHub Actions, Jenkins, Docker, Kubernetes, Terraform, AWS EC2, CI/CD pipelines, logging, and monitoring.
+Hands-on project: Deploy a Spring Boot application to Kubernetes using Jenkins and Docker.
+Assessment: Lab submissions and a deployment demonstration.
+Certificate: A completion certificate is provided after successful assessment.
