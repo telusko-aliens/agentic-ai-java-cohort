@@ -471,6 +471,23 @@ agentic-ai-java-cohort/
 │           ├── service/AgenticRagAssistant.java  # System message with tool-usage, answer and prompt-injection rules
 │           └── web/TeluskoDocController.java     # + POST /api/documents/advanced-search (shows each pipeline step)
 │
+├── 📁 AI Agents with LangChain4j 01-12-2026/
+│   └── agentic-system1/                 # LangChain4j agentic module (langchain4j-agentic): agents with @Agent
+│       └── src/main/java/com/telusko/
+│           ├── ModelConfig.java         # Shared OpenAI ChatModel (reads OPENAI_API_KEY)
+│           ├── Main.java + TravelAdvisor.java          # A single agent built with AgenticServices.agentBuilder
+│           ├── CxSupportApp.java + CustomerSupportAgent.java  # An agent that chooses and chains tools in a chat loop
+│           ├── tools/SupportTools.java  # Order lookup, refund policy, eligibility and stock tools (sample data)
+│           └── ContentGeneration.java   # Sequential workflow: ResearchAgent -> ContentWriter -> ContentReviewer via outputKey
+│
+├── 📁 AI Agents with LangChain4j 02-12-2026/
+│   └── agentic-system1/                 # The 1 Dec project, with each workflow pattern in its own package
+│       └── src/main/java/com/telusko/
+│           ├── sequnce/                 # The 1 Dec sequential content workflow, moved into a package
+│           ├── parallel/ParallelDemo.java       # Sentiment, quality and pricing agents run at the same time on one executor
+│           ├── conditional/LaunchConditional.java  # Classifier agent, then the refund, technical or general agent based on its category
+│           └── loop/LoopDemo.java       # Writer, then evaluator + improver in a loop until score >= 8 (max 3 iterations)
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -497,6 +514,8 @@ agentic-ai-java-cohort/
 | 18 | `RAG with LangChain4j (part - 4) 25-11-2026` | A dynamic knowledge base: uploading PDF and TXT files at runtime, skipping duplicates by checksum, tracking which vectors belong to which document so a document can be deleted or replaced cleanly, OpenAI embeddings in PGVector, and answers that cite their sources |
 | 19 | `RAG with LangChain4j (part - 5) 26-11-2026` | Hybrid search and agentic RAG: PostgreSQL full-text (keyword) search alongside vector search, merging both result lists with Reciprocal Rank Fusion, and wrapping the search as a `@Tool` so the model decides when it needs to look something up |
 | 20 | `RAG with LangChain4j (part - 6) 30-11-2026` | An advanced retrieval pipeline: query rewriting, hybrid search with RRF, reranking candidates with the model, and defending against prompt injection by validating input and treating retrieved documents as untrusted data |
+| 21 | `AI Agents with LangChain4j 01-12-2026` | Agents with the `langchain4j-agentic` module: defining an agent with `@Agent`, an agent that decides which tools to call and in what order, and a sequential workflow where each agent's `outputKey` feeds the next agent through `AgenticScope` |
+| 22 | `AI Agents with LangChain4j 02-12-2026` | Agentic workflow patterns: parallel agents with an executor, conditional routing based on a classifier agent's output, and a loop with an exit condition that keeps improving an article until it reaches a target score |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
