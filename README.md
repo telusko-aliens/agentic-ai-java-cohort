@@ -488,6 +488,12 @@ agentic-ai-java-cohort/
 │           ├── conditional/LaunchConditional.java  # Classifier agent, then the refund, technical or general agent based on its category
 │           └── loop/LoopDemo.java       # Writer, then evaluator + improver in a loop until score >= 8 (max 3 iterations)
 │
+├── 📁 AI Agents with LangChain4j (part - 3) 03-12-2026/
+│   └── agentic-system1/                 # The 2 Dec project, plus a supervisor and a nested workflow
+│       └── src/main/java/com/telusko/
+│           ├── supervisor/LaunchSupervisor.java   # A supervisor decides which of the flight, hotel and budget agents to call (simulated data)
+│           └── nestedworkflow/NestedDemo.java     # A parallel workflow inside a sequence: three analyses, then one management report
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -516,6 +522,7 @@ agentic-ai-java-cohort/
 | 20 | `RAG with LangChain4j (part - 6) 30-11-2026` | An advanced retrieval pipeline: query rewriting, hybrid search with RRF, reranking candidates with the model, and defending against prompt injection by validating input and treating retrieved documents as untrusted data |
 | 21 | `AI Agents with LangChain4j 01-12-2026` | Agents with the `langchain4j-agentic` module: defining an agent with `@Agent`, an agent that decides which tools to call and in what order, and a sequential workflow where each agent's `outputKey` feeds the next agent through `AgenticScope` |
 | 22 | `AI Agents with LangChain4j 02-12-2026` | Agentic workflow patterns: parallel agents with an executor, conditional routing based on a classifier agent's output, and a loop with an exit condition that keeps improving an article until it reaches a target score |
+| 23 | `AI Agents with LangChain4j (part - 3) 03-12-2026` | The supervisor pattern, where a model plans which specialist agents to call and in what order, each with its own tools, and nested workflows, where a parallel workflow runs as one step of a sequence |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
