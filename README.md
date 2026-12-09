@@ -511,6 +511,19 @@ agentic-ai-java-cohort/
 │           ├── context/ContextDemo.java           # Passes only the profile fields the agents need (no name, email or phone) into a planner → scheduler sequence
 │           └── agenticrag/AgenticRagDemo.java     # The agent decides when to call a knowledge-search @Tool (in-memory store, sample policies)
 │
+├── 📁 AI Agents with LangChain4j (part - 6) 09-12-2026/
+│   ├── agentic-system1/                 # The 8 Dec project, plus guardrails
+│   │   └── src/main/java/com/telusko/guardrails/
+│   │       ├── GuardrailDemo.java               # Input checked before the agent runs, its answer checked before anything is trusted
+│   │       ├── RefundGuardrail.java             # Plain Java rules: amount > 0, max INR 5000, within 7 days, rejected = zero amount, reason required
+│   │       └── RefundAgent.java                 # Returns a RefundRecommendation record (approved, refundAmount, reason)
+│   └── lc4j-spring/                     # Spring Boot 4: the research → writer → reviewer sequence as beans behind a REST API
+│       └── src/main/java/com/telusko/lc4j_spring/
+│           ├── config/AgentConfig.java          # ChatModel, the three agents and the ContentWorkflow sequence as @Bean
+│           ├── service/ContentService.java      # Runs the workflow and times it
+│           ├── web/ContentController.java       # POST /api/content/generate, request validated with @Valid
+│           └── dto/                             # ContentRecord (topic, audience) and ContentResponse
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -542,6 +555,7 @@ agentic-ai-java-cohort/
 | 23 | `AI Agents with LangChain4j (part - 3) 03-12-2026` | The supervisor pattern, where a model plans which specialist agents to call and in what order, each with its own tools, and nested workflows, where a parallel workflow runs as one step of a sequence |
 | 24 | `AI Agents with LangChain4j (part - 4) 07-12-2026` | Human in the loop: the agent only recommends (a typed enum decision), a deterministic Java rule double-checks it, and a person approves before any action runs. Also untyped workflows with `UntypedAgent` and `invoke(Map)` |
 | 25 | `AI Agents with LangChain4j (part - 5) 08-12-2026` | Agent memory: a message window, then memory that survives restarts through a custom file-based `ChatMemoryStore`. Context engineering: giving agents only the data they need. Agentic RAG: retrieval as a `@Tool` the agent chooses to call, with retrieved text treated as data, not instructions |
+| 26 | `AI Agents with LangChain4j (part - 6) 09-12-2026` | Guardrails: validating input before the agent runs and checking its structured answer against business rules in plain Java before it is trusted. Then agents in Spring Boot: the content sequence wired as beans and exposed as a validated REST endpoint |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -616,6 +630,7 @@ export OPENAI_API_KEY="sk-your-key-here"
 - The GitHub MCP class (17 Nov) also needs a **GitHub personal access token** in `GITHUB_PERSONAL_ACCESS_TOKEN`. Create one at **https://github.com/settings/tokens** with only the access you need. Read-only is enough unless you try `create_issue`. It starts the server with `npx.cmd` (Windows); on macOS / Linux, set `telusko.mcp.npx=npx` in `application.properties`. Note that npm marks `@modelcontextprotocol/server-github` as archived and unmaintained; it still runs for this demo, and GitHub's own server lives at **https://github.com/github/github-mcp-server**
 - The RAG classes (19 and 23 Nov) use PGVector by default (`rag.store=pgvector`), so start the database first with Docker: `docker run -d --name pgvector -p 5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb pgvector/pgvector:pg16`. No Docker? Set `rag.store=memory` in `application.properties` and it runs with an in-memory store. Embeddings are computed locally, so only the chat side needs `OPENAI_API_KEY`
 - The RAG part-4 to part-6 classes (25, 26 and 30 Nov) bring their own database: run `docker compose up -d` inside `rag-dynamic-app`, then start the app. Stop the 19/23 Nov container first (`docker stop pgvector`), since both use port 5433. It uses OpenAI for embeddings as well as chat, so `OPENAI_API_KEY` is needed for both. Try it by uploading the sample `.txt` files from the 25 Nov class folder, for example from inside its `rag-dynamic-app`: `curl -F "file=@../java-course.txt" http://localhost:8080/api/documents/upload`
+- The Spring Boot agents app (`lc4j-spring`, 9 Dec) reads the key through `openai.api.key=${OPENAI_API_KEY}`. Try it with `curl -H "Content-Type: application/json" -d '{"topic":"AI Agents vs Agentic AI","audience":"Java developers"}' http://localhost:8080/api/content/generate`. It makes three model calls in a row, so expect a few seconds. A blank topic or audience gets a 400 before any model is called
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
