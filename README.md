@@ -502,6 +502,15 @@ agentic-ai-java-cohort/
 │           ├── sequnce/ContentGeneration.java     # Now an UntypedAgent: inputs passed as a Map to invoke() (typed version kept as a comment)
 │           └── conditional/LaunchConditional.java # The condition lambda now prints the request and category it routes on
 │
+├── 📁 AI Agents with LangChain4j (part - 5) 08-12-2026/
+│   └── agentic-system1/                 # The 7 Dec project, plus agent memory, context and agentic RAG
+│       └── src/main/java/com/telusko/
+│           ├── memory/MemoryDemo.java             # Chat memory with MessageWindowChatMemory (in memory, lost on restart)
+│           ├── memory/MemoryPersistency.java      # Memory per conversation ID, saved to chat-memory/<id>.json; "clear" wipes it
+│           ├── memory/FileChatMemoryStore.java    # A ChatMemoryStore that reads and writes JSON files (ID validated against path tricks)
+│           ├── context/ContextDemo.java           # Passes only the profile fields the agents need (no name, email or phone) into a planner → scheduler sequence
+│           └── agenticrag/AgenticRagDemo.java     # The agent decides when to call a knowledge-search @Tool (in-memory store, sample policies)
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -532,6 +541,7 @@ agentic-ai-java-cohort/
 | 22 | `AI Agents with LangChain4j 02-12-2026` | Agentic workflow patterns: parallel agents with an executor, conditional routing based on a classifier agent's output, and a loop with an exit condition that keeps improving an article until it reaches a target score |
 | 23 | `AI Agents with LangChain4j (part - 3) 03-12-2026` | The supervisor pattern, where a model plans which specialist agents to call and in what order, each with its own tools, and nested workflows, where a parallel workflow runs as one step of a sequence |
 | 24 | `AI Agents with LangChain4j (part - 4) 07-12-2026` | Human in the loop: the agent only recommends (a typed enum decision), a deterministic Java rule double-checks it, and a person approves before any action runs. Also untyped workflows with `UntypedAgent` and `invoke(Map)` |
+| 25 | `AI Agents with LangChain4j (part - 5) 08-12-2026` | Agent memory: a message window, then memory that survives restarts through a custom file-based `ChatMemoryStore`. Context engineering: giving agents only the data they need. Agentic RAG: retrieval as a `@Tool` the agent chooses to call, with retrieved text treated as data, not instructions |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
