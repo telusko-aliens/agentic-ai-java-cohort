@@ -524,6 +524,15 @@ agentic-ai-java-cohort/
 │           ├── web/ContentController.java       # POST /api/content/generate, request validated with @Valid
 │           └── dto/                             # ContentRecord (topic, audience) and ContentResponse
 │
+├── 📁 AI Agents with LangChain4j (part - 7) 10-12-2026/
+│   └── agentic-system1/                 # The 9 Dec project, plus reliability
+│       └── src/main/java/com/telusko/reliability/
+│           ├── RetryExecutor.java               # Retries only temporary failures (rate limit, timeout, connection) with backoff 1s → 2s → 4s, max 8s
+│           ├── RetrySimulationDemo.java         # No API call: fails twice with a fake connection error, then succeeds on attempt 3
+│           ├── ReliableAgentService.java        # Primary agent with retries, then a fallback agent, then a friendly "try again later"
+│           ├── ReliableModelConfig.java         # Primary uses a made-up model name on purpose, so the fallback (gpt-4o) takes over
+│           └── ReliabilityDemo.java             # Chat loop that goes through the primary → fallback chain
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -556,6 +565,7 @@ agentic-ai-java-cohort/
 | 24 | `AI Agents with LangChain4j (part - 4) 07-12-2026` | Human in the loop: the agent only recommends (a typed enum decision), a deterministic Java rule double-checks it, and a person approves before any action runs. Also untyped workflows with `UntypedAgent` and `invoke(Map)` |
 | 25 | `AI Agents with LangChain4j (part - 5) 08-12-2026` | Agent memory: a message window, then memory that survives restarts through a custom file-based `ChatMemoryStore`. Context engineering: giving agents only the data they need. Agentic RAG: retrieval as a `@Tool` the agent chooses to call, with retrieved text treated as data, not instructions |
 | 26 | `AI Agents with LangChain4j (part - 6) 09-12-2026` | Guardrails: validating input before the agent runs and checking its structured answer against business rules in plain Java before it is trusted. Then agents in Spring Boot: the content sequence wired as beans and exposed as a validated REST endpoint |
+| 27 | `AI Agents with LangChain4j (part - 7) 10-12-2026` | Making agents reliable: retrying only temporary failures with exponential backoff, failing fast on errors a retry cannot fix, falling back to a second model when the primary fails, and handling thread interruption correctly |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
