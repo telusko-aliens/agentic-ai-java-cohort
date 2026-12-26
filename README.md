@@ -581,6 +581,19 @@ agentic-ai-java-cohort/
 │           ├── resources/application.properties # Turns on the MCP client and converts its tools into Spring AI tool callbacks
 │           └── java/com/telusko/mcpapp1/web/MCPController.java  # Prints every MCP tool at startup; GET /mcp/api/chat?question=...
 │
+├── 📁 MCP with Spring AI 24-12-2026/
+│   ├── custom-mcp-server/                # Our own MCP server (Spring Boot 4 + Spring AI 2), on port 8282
+│   │   └── src/main/
+│   │       ├── resources/application.properties  # Streamable HTTP transport, SYNC server, endpoint /mcp
+│   │       └── java/com/telusko/mcpserver/tools/
+│   │           ├── CalculatorTools.java         # @McpTool add and multiply
+│   │           ├── CourseTools.java             # listCourses (no parameters) and getCoursePrice(courseName)
+│   │           └── DateTimeTools.java           # getCurrentTime(timezone), with a safe reply for a bad timezone
+│   └── custom-mcp-client/                # Spring AI app that connects to that server over HTTP, on port 8080
+│       └── src/main/
+│           ├── resources/application.properties  # MCP client connection: http://localhost:8282 + /mcp
+│           └── java/com/telusko/mcpclient/controller/MCPController.java  # ChatClient with the server's tools; GET /api/chat?question=...
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -619,6 +632,7 @@ agentic-ai-java-cohort/
 | 30 | `Tool Calling with Spring AI 16-12-2026` | Tool calling in Spring AI: `@Tool` methods on Spring beans, offering them per request with `ChatClient.prompt().tools(...)`, letting the model pick the time zone for a date-time tool, and calling a real external API (NewsAPI) from a tool |
 | 31 | `Tool Calling with Spring AI (part-2) 17-12-2026` | Describing parameters with `@ToolParam`, using a tool for exact arithmetic, and chaining tools: the model looks up an order, then tracks the shipment with the ID it got back. The tool validates every argument the model sends, and a system prompt sets the rules |
 | 32 | `MCP with Spring AI 21-12-2026` | Using an MCP server from Spring AI: declaring servers in `mcp-servers.json`, letting the MCP client starter launch them over stdio, turning their tools into a `ToolCallbackProvider`, and handing every tool to `ChatClient` with `defaultTools(...)` |
+| 33 | `MCP with Spring AI 24-12-2026` | Building our own MCP server with Spring AI: `@McpTool` and `@McpToolParam` on plain Spring beans, serving them over Streamable HTTP at `/mcp`, and a second Spring AI app that connects to it over HTTP (not stdio) and lets `ChatClient` call those tools |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -701,6 +715,7 @@ export OPENAI_API_KEY="sk-your-key-here"
   4. Sign in as `ramesh@example.com` (already booked on a cancelled flight, so try the Disruption desk), `priya@example.com`, or `admin@telusko.com` for the admin page. These are demo accounts in your local database, all with the password `telusko123`
 - The Spring AI tool calling classes (16 and 17 Dec) read the key through `spring.ai.openai.api-key=${OPENAI_API_KEY}`. Try `http://localhost:8080/api/date-time?question=What time is it in Tokyo` or, on 17 Dec, `http://localhost:8080/api/order-related?question=Where is order ORD101`. The news endpoint also needs a free key from **https://newsapi.org** in `NEWS_API_KEY`. Its free plan is for development and testing only. Each call sends up to 100 articles to the model, so expect a slower answer that uses more tokens
 - The Spring AI MCP class (21 Dec) starts the same filesystem MCP server as the 12 Nov class, so it also needs Node.js. Create `D:\mcp-demo` with a few `.txt` files, or change the folder in `mcp-servers.json`. On macOS / Linux, change `"command"` to `"npx"`, remove `"/c"` and use a path like `/Users/you/mcp-demo`. Then try `http://localhost:8080/mcp/api/chat?question=What files are in my demo folder`. The model can also write, edit and move files in that folder. To allow reading only, add `"--read-only"` to `args`, before the folder
+- The custom MCP class (24 Dec) has two apps. Start `custom-mcp-server` first (port 8282), then `custom-mcp-client` (port 8080), because the client connects to the server when it starts. Only the client needs `OPENAI_API_KEY`. Then try `http://localhost:8080/api/chat?question=What is the price of Agentic AI course for 2 people`. The server console prints each tool the model calls. The course prices in `CourseTools` are sample data
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
