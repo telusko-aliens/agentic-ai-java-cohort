@@ -1,0 +1,40 @@
+name: telusko-postgres-mcp-demo
+
+services:
+  db:
+    # PostgreSQL database, not the MCP server
+    image: postgres:16
+    container_name: telusko-sales-db
+
+    environment:
+      POSTGRES_DB: salesdb
+      POSTGRES_USER: demo_admin
+      POSTGRES_PASSWORD: demo_admin_pw
+
+    ports:
+      # Windows host port : Docker container port
+      - "127.0.0.1:5434:5432"
+
+    volumes:
+      # Persist database records across restarts
+      - sales-data:/var/lib/postgresql/data
+
+      # Run the SQL when initializing a new database volume
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    networks:
+      - mcp-net
+
+    healthcheck:
+      # Wait for TCP connections after initialization
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U demo_admin -d salesdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  sales-data:
+
+networks:
+  mcp-net:
+    name: telusko-postgres-mcp-net

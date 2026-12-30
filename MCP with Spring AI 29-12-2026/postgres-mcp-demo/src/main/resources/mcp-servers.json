@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--network",
+        "telusko-postgres-mcp-net",
+        "-e",
+        "DATABASE_URI",
+        "crystaldba/postgres-mcp",
+        "--access-mode=restricted",
+        "--transport=stdio"
+      ],
+      "env": {
+        "DATABASE_URI": "postgresql://mcp_reader:demo_reader_pw@telusko-sales-db:5432/salesdb"
+      }
+    }
+  }
+}

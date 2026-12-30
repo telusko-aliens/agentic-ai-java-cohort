@@ -594,6 +594,19 @@ agentic-ai-java-cohort/
 │           ├── resources/application.properties  # MCP client connection: http://localhost:8282 + /mcp
 │           └── java/com/telusko/mcpclient/controller/MCPController.java  # ChatClient with the server's tools; GET /api/chat?question=...
 │
+├── 📁 MCP with Spring AI 29-12-2026/
+│   └── postgres-mcp-demo/                # Spring AI app that answers sales questions from PostgreSQL through an MCP server
+│       ├── compose.yaml                  # PostgreSQL 16 in Docker on 127.0.0.1:5434, sample data loaded on first start
+│       ├── database/
+│       │   ├── init.sql                  # customers, products, orders + a read-only mcp_reader role for the MCP server
+│       │   └── verify.sql                # SQL with the expected answers, to check what the model says
+│       └── src/main/
+│           ├── resources/mcp-servers.json        # Starts crystaldba/postgres-mcp in Docker (restricted mode, stdio)
+│           ├── resources/application.properties  # MCP client over stdio; optional Streamable HTTP lines
+│           └── java/com/telusko/postgresmcp/
+│               ├── service/SalesService.java     # ChatClient with the MCP tools and the sales-analyst system prompt
+│               └── web/SalesController.java      # GET /api/sales/ask?question=... and GET /api/sales/tools
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -633,6 +646,7 @@ agentic-ai-java-cohort/
 | 31 | `Tool Calling with Spring AI (part-2) 17-12-2026` | Describing parameters with `@ToolParam`, using a tool for exact arithmetic, and chaining tools: the model looks up an order, then tracks the shipment with the ID it got back. The tool validates every argument the model sends, and a system prompt sets the rules |
 | 32 | `MCP with Spring AI 21-12-2026` | Using an MCP server from Spring AI: declaring servers in `mcp-servers.json`, letting the MCP client starter launch them over stdio, turning their tools into a `ToolCallbackProvider`, and handing every tool to `ChatClient` with `defaultTools(...)` |
 | 33 | `MCP with Spring AI 24-12-2026` | Building our own MCP server with Spring AI: `@McpTool` and `@McpToolParam` on plain Spring beans, serving them over Streamable HTTP at `/mcp`, and a second Spring AI app that connects to it over HTTP (not stdio) and lets `ChatClient` call those tools |
+| 34 | `MCP with Spring AI 29-12-2026` | Connecting a ready-made MCP server to a real database: PostgreSQL in Docker with sample sales data, the `crystaldba/postgres-mcp` server started over stdio in restricted (read-only) mode with its own read-only database user, and a `ChatClient` that answers sales questions by reading the schema and running SQL |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -716,6 +730,7 @@ export OPENAI_API_KEY="sk-your-key-here"
 - The Spring AI tool calling classes (16 and 17 Dec) read the key through `spring.ai.openai.api-key=${OPENAI_API_KEY}`. Try `http://localhost:8080/api/date-time?question=What time is it in Tokyo` or, on 17 Dec, `http://localhost:8080/api/order-related?question=Where is order ORD101`. The news endpoint also needs a free key from **https://newsapi.org** in `NEWS_API_KEY`. Its free plan is for development and testing only. Each call sends up to 100 articles to the model, so expect a slower answer that uses more tokens
 - The Spring AI MCP class (21 Dec) starts the same filesystem MCP server as the 12 Nov class, so it also needs Node.js. Create `D:\mcp-demo` with a few `.txt` files, or change the folder in `mcp-servers.json`. On macOS / Linux, change `"command"` to `"npx"`, remove `"/c"` and use a path like `/Users/you/mcp-demo`. Then try `http://localhost:8080/mcp/api/chat?question=What files are in my demo folder`. The model can also write, edit and move files in that folder. To allow reading only, add `"--read-only"` to `args`, before the folder
 - The custom MCP class (24 Dec) has two apps. Start `custom-mcp-server` first (port 8282), then `custom-mcp-client` (port 8080), because the client connects to the server when it starts. Only the client needs `OPENAI_API_KEY`. Then try `http://localhost:8080/api/chat?question=What is the price of Agentic AI course for 2 people`. The server console prints each tool the model calls. The course prices in `CourseTools` are sample data
+- The PostgreSQL MCP class (29 Dec) needs **Docker Desktop running**. Inside `postgres-mcp-demo`, run `docker compose up -d --wait` first. This starts the database and creates the `telusko-postgres-mcp-net` network that `mcp-servers.json` uses. The first run downloads the `postgres:16` and `crystaldba/postgres-mcp` images. Then start the app (port 8080) and try `http://localhost:8080/api/sales/tools` (lists the MCP tools, no OpenAI call) and `http://localhost:8080/api/sales/ask?question=What is the total revenue from completed orders`. Check the answers against `database/verify.sql` (total revenue 99400.00 INR). The database passwords in `compose.yaml`, `init.sql` and `mcp-servers.json` are demo values for this local container only. `init.sql` runs only on a new volume, so to reset the data run `docker compose down -v`
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
