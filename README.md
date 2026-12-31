@@ -607,6 +607,14 @@ agentic-ai-java-cohort/
 │               ├── service/SalesService.java     # ChatClient with the MCP tools and the sales-analyst system prompt
 │               └── web/SalesController.java      # GET /api/sales/ask?question=... and GET /api/sales/tools
 │
+├── 📁 Working with Image and Audio 30-12-2026/
+│   └── spring-ai-multimodal/             # Spring Boot 4 + Spring AI 2: images and audio with OpenAI
+│       └── src/main/
+│           ├── resources/application.properties  # Image, chat, text-to-speech and transcription models and their options
+│           └── java/com/telusko/multimodal/controller/
+│               ├── ImageController.java  # POST /api/image/generate (text -> PNG), POST /api/image/describe (image + question -> text)
+│               └── AudioController.java  # POST /api/audio/speak (text -> MP3), POST /api/audio/transcribe (audio file -> text)
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -647,6 +655,7 @@ agentic-ai-java-cohort/
 | 32 | `MCP with Spring AI 21-12-2026` | Using an MCP server from Spring AI: declaring servers in `mcp-servers.json`, letting the MCP client starter launch them over stdio, turning their tools into a `ToolCallbackProvider`, and handing every tool to `ChatClient` with `defaultTools(...)` |
 | 33 | `MCP with Spring AI 24-12-2026` | Building our own MCP server with Spring AI: `@McpTool` and `@McpToolParam` on plain Spring beans, serving them over Streamable HTTP at `/mcp`, and a second Spring AI app that connects to it over HTTP (not stdio) and lets `ChatClient` call those tools |
 | 34 | `MCP with Spring AI 29-12-2026` | Connecting a ready-made MCP server to a real database: PostgreSQL in Docker with sample sales data, the `crystaldba/postgres-mcp` server started over stdio in restricted (read-only) mode with its own read-only database user, and a `ChatClient` that answers sales questions by reading the schema and running SQL |
+| 35 | `Working with Image and Audio 30-12-2026` | Multimodal AI with Spring AI: generating an image from text with `ImageModel` (Base64 turned into PNG bytes), asking about an uploaded image by adding it as media to a `ChatClient` prompt, turning text into speech with `TextToSpeechModel`, and turning an audio file into text with `TranscriptionModel` |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -731,6 +740,7 @@ export OPENAI_API_KEY="sk-your-key-here"
 - The Spring AI MCP class (21 Dec) starts the same filesystem MCP server as the 12 Nov class, so it also needs Node.js. Create `D:\mcp-demo` with a few `.txt` files, or change the folder in `mcp-servers.json`. On macOS / Linux, change `"command"` to `"npx"`, remove `"/c"` and use a path like `/Users/you/mcp-demo`. Then try `http://localhost:8080/mcp/api/chat?question=What files are in my demo folder`. The model can also write, edit and move files in that folder. To allow reading only, add `"--read-only"` to `args`, before the folder
 - The custom MCP class (24 Dec) has two apps. Start `custom-mcp-server` first (port 8282), then `custom-mcp-client` (port 8080), because the client connects to the server when it starts. Only the client needs `OPENAI_API_KEY`. Then try `http://localhost:8080/api/chat?question=What is the price of Agentic AI course for 2 people`. The server console prints each tool the model calls. The course prices in `CourseTools` are sample data
 - The PostgreSQL MCP class (29 Dec) needs **Docker Desktop running**. Inside `postgres-mcp-demo`, run `docker compose up -d --wait` first. This starts the database and creates the `telusko-postgres-mcp-net` network that `mcp-servers.json` uses. The first run downloads the `postgres:16` and `crystaldba/postgres-mcp` images. Then start the app (port 8080) and try `http://localhost:8080/api/sales/tools` (lists the MCP tools, no OpenAI call) and `http://localhost:8080/api/sales/ask?question=What is the total revenue from completed orders`. Check the answers against `database/verify.sql` (total revenue 99400.00 INR). The database passwords in `compose.yaml`, `init.sql` and `mcp-servers.json` are demo values for this local container only. `init.sql` runs only on a new volume, so to reset the data run `docker compose down -v`
+- The image and audio class (30 Dec) has only POST endpoints, so use Postman or curl, not the browser. From inside `spring-ai-multimodal`: `curl -X POST http://localhost:8080/api/image/generate --data-urlencode "prompt=A robot reading a Java book" -o generated.png`, then `curl -X POST http://localhost:8080/api/image/describe -F "file=@generated.png;type=image/png" -F "question=What is in this picture?"`, `curl -X POST http://localhost:8080/api/audio/speak --data-urlencode "text=Welcome to the Telusko cohort" -o speech.mp3` and `curl -X POST http://localhost:8080/api/audio/transcribe -F "file=@speech.mp3"`. `generated.png` and `speech.mp3` are already in the project's `.gitignore`. Every call is billed to your OpenAI account, and image generation costs more than a chat reply
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
